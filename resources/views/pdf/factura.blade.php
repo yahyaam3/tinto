@@ -15,10 +15,12 @@
         .header {
             margin-bottom: 30px;
         }
-        .empresa-nombre {
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 5px;
+        .logo {
+            display: block;
+            width: 240px;
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 10px;
         }
         .empresa-direccion {
             font-size: 11px;
@@ -98,13 +100,13 @@
 </head>
 <body>
     <div class="header">
-        <div class="empresa-nombre">TINTORERIA 7'S PRO-ECOLOGICA</div>
+        <img class="logo" src="{{ public_path('images/tintoreria-logo.jpg') }}" alt="Tintorería 7'S Pro Ecológica">
         <div class="empresa-direccion">
             Gravina, 35<br>
             17480 Roses<br>
             Girona<br>
-            Tel.:972152202 Fax:<br>
-            Email: tintoreriaecorosses@gmail.com
+            Tel.: 972152202<br>
+            Email: tintoreriaecoroses@gmail.com
         </div>
     </div>
 
@@ -136,8 +138,8 @@
                 <th>Albarán</th>
                 <th>Descripción</th>
                 <th>Cantidad</th>
-                <th>Precio Unit.</th>
-                <th>Importe</th>
+                <th>Precio unitario (sin IVA)</th>
+                <th>Importe (sin IVA)</th>
             </tr>
         </thead>
         <tbody>
@@ -154,20 +156,16 @@
     </table>
 
     <div class="totales">
-        <div>SUBTOTAL: {{ number_format($factura->subtotal, 2) }} €</div>
+        <div>BASE IMPONIBLE (SIN IVA): {{ number_format($factura->subtotal, 2) }} €</div>
         <div>DTE.: 0%</div>
-        <div>I.V.A.: {{ number_format($factura->iva, 2) }} €</div>
+        <div>IVA (21%): {{ number_format($factura->iva, 2) }} €</div>
         <div class="total-final">
-            <strong>TOTAL FACTURA: {{ number_format($factura->total, 2) }} €</strong>
+            <strong>TOTAL FACTURA (IVA INCLUIDO): {{ number_format($factura->total, 2) }} €</strong>
         </div>
     </div>
 
     @if($factura->estado === 'pagada')
     <div class="pagado-sello">PAGAT</div>
     @endif
-
-    <div class="footer">
-        MARIA TERESA VILA GABARRÓ N.I.F.: 40510550Y
-    </div>
 </body>
 </html> 

@@ -1,61 +1,63 @@
 <template>
     <div>
         <!-- Vista de escritorio - Tabla completa -->
-        <div class="hidden md:block overflow-x-auto bg-white rounded-lg shadow">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+        <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+            <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50/80">
                     <tr>
                         <th v-for="column in columns" 
                             :key="column.key"
-                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            class="whitespace-nowrap px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"
                         >
                             {{ column.label }}
                         </th>
-                        <th v-if="hasActions" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th v-if="hasActions" class="whitespace-nowrap px-5 py-4 text-right text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
                             Acciones
                         </th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
+                <tbody class="divide-y divide-slate-100 bg-white">
                     <tr v-if="!items?.data?.length">
-                        <td :colspan="hasActions ? columns.length + 1 : columns.length" class="px-6 py-4 text-center text-gray-500">
+                        <td :colspan="hasActions ? columns.length + 1 : columns.length" class="px-6 py-12 text-center text-sm font-medium text-slate-500">
                             No hay registros para mostrar
                         </td>
                     </tr>
-                    <tr v-else v-for="item in items.data" :key="item.id">
+                    <tr v-else v-for="item in items.data" :key="item.id" class="transition-colors hover:bg-slate-50/70">
                         <td v-for="column in columns" 
                             :key="column.key"
-                            class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                            class="px-5 py-4 text-sm text-slate-700"
                         >
                             <slot :name="column.key" :item="item">
-                                {{ item[column.key] }}
+                                {{ getColumnValue(item, column.key) }}
                             </slot>
                         </td>
-                        <td v-if="hasActions" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <td v-if="hasActions" class="px-5 py-4 text-right text-sm font-medium">
                             <slot name="actions" :item="item"></slot>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Vista móvil - Cards -->
-        <div class="md:hidden space-y-4">
-            <div v-if="!items?.data?.length" class="bg-white rounded-lg shadow p-4 text-center text-gray-500">
+        <div class="space-y-3 md:hidden">
+            <div v-if="!items?.data?.length" class="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center text-sm font-medium text-slate-500 shadow-sm">
                 No hay registros para mostrar
             </div>
-            <div v-else v-for="item in items.data" :key="item.id" class="bg-white rounded-lg shadow p-4 border-l-4 border-indigo-500">
-                <div v-for="column in columns" :key="column.key" class="mb-2">
-                    <div class="text-xs text-gray-500 uppercase">{{ column.label }}</div>
-                    <div class="text-sm font-medium">
+            <div v-else v-for="item in items.data" :key="item.id" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div v-for="column in columns" :key="column.key" class="flex items-start justify-between gap-4 border-b border-slate-100 py-2.5 first:pt-0 last:border-0">
+                    <div class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ column.label }}</div>
+                    <div class="min-w-0 text-right text-sm font-medium text-slate-800">
                         <slot :name="column.key" :item="item">
-                            {{ item[column.key] }}
+                            {{ getColumnValue(item, column.key) }}
                         </slot>
                     </div>
                 </div>
 
                 <!-- Acciones en mobile: se muestran como botones grandes y fáciles de tocar -->
-                <div v-if="hasActions" class="mt-4 pt-3 border-t flex flex-wrap gap-2">
+                <div v-if="hasActions" class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                     <slot name="actions" :item="item"></slot>
                 </div>
             </div>
@@ -72,6 +74,8 @@
 
 <script setup>
 import Pagination from '@/Components/Pagination.vue';
+
+const getColumnValue = (item, path) => path.split('.').reduce((value, key) => value?.[key], item);
 
 defineProps({
     columns: {

@@ -111,8 +111,8 @@
             <tr>
                 <th>Producto</th>
                 <th>Cantidad</th>
-                <th>Precio Unitario</th>
-                <th>Subtotal</th>
+                <th>Precio Unitario (IVA incluido)</th>
+                <th>Subtotal (IVA incluido)</th>
             </tr>
         </thead>
         <tbody>
@@ -120,15 +120,15 @@
             <tr>
                 <td>{{ $producto->nombre }}</td>
                 <td>{{ $producto->pivot->cantidad }}</td>
-                <td>{{ number_format($producto->precio, 2, ',', '.') }}€</td>
-                <td>{{ number_format($producto->precio * $producto->pivot->cantidad, 2, ',', '.') }}€</td>
+                <td>{{ number_format($producto->pivot->precio_unitario, 2, ',', '.') }}€</td>
+                <td>{{ number_format($producto->pivot->subtotal, 2, ',', '.') }}€</td>
             </tr>
             @endforeach
         </tbody>
     </table>
 
     <div class="total">
-        Total: {{ number_format($albaran->total, 2, ',', '.') }}€
+        Total albarán (IVA incluido): {{ number_format($albaran->total, 2, ',', '.') }}€
     </div>
 
     @if($albaran->observaciones)

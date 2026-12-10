@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+vendor
+node_modules
+php_runtime
+tools
+database/*.sqlite
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+public/hot
+public/build
+*.log

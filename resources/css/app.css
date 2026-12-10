@@ -4,6 +4,54 @@
 @tailwind utilities;
 
 @layer components {
+    .workspace-page {
+        @apply mx-auto max-w-7xl;
+    }
+
+    .workspace-heading {
+        @apply mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between;
+    }
+
+    .workspace-eyebrow {
+        @apply inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-900 shadow-sm;
+    }
+
+    .workspace-title {
+        @apply mt-3 text-3xl font-semibold tracking-tight text-slate-950;
+    }
+
+    .workspace-description {
+        @apply mt-2 text-sm text-slate-600;
+    }
+
+    .workspace-card {
+        @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7;
+    }
+
+    .workspace-field-label {
+        @apply block text-sm font-semibold text-slate-700;
+    }
+
+    .workspace-field {
+        @apply mt-1 block w-full rounded-xl border-slate-200 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100;
+    }
+
+    .workspace-button-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-900 focus:outline-none focus:ring-4 focus:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .workspace-button-secondary {
+        @apply inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100;
+    }
+
+    .workspace-button-danger {
+        @apply inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-100;
+    }
+
+    .workspace-section-title {
+        @apply text-lg font-semibold tracking-tight text-slate-900;
+    }
+
     .btn-primary {
         @apply px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
     }
@@ -99,6 +147,14 @@
     .dropdown-item {
         @apply block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100;
     }
+}
+
+.workspace-field:-webkit-autofill,
+.workspace-field:-webkit-autofill:hover,
+.workspace-field:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a;
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
+    caret-color: #0f172a;
 }
 
 /* Animaciones */

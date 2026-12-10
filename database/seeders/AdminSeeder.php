@@ -2,19 +2,27 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        User::create([
-            'name' => 'Administrador',
-            'email' => 'admin@tintoreria.com',
-            'password' => Hash::make('admin123'),
-            'is_admin' => true
-        ]);
+        $password = env('ADMIN_PASSWORD');
+        if (! is_string($password) || $password === '') {
+            throw new RuntimeException('Define ADMIN_PASSWORD antes de ejecutar el seeder de administrador.');
+        }
+
+        User::firstOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@tintoreria.com')],
+            [
+                'name' => env('ADMIN_NAME', 'Administrador'),
+                'password' => Hash::make($password),
+                'role' => 'admin',
+            ]
+        );
     }
-} 
+}

@@ -1,11 +1,13 @@
 <template>
     <SidebarLayout>
         <template #header>
-            <div class="flex justify-between items-center">
-                <h2 class="text-xl font-semibold text-gray-900">
-                    Detalles del Cliente
-                </h2>
-                <div class="flex space-x-3">
+            <div class="workspace-heading">
+                <div>
+                    <p class="workspace-eyebrow">Ficha de cliente</p>
+                    <h1 class="workspace-title">{{ cliente.nombre }}</h1>
+                    <p class="workspace-description">Datos de contacto e historial de facturación.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
                     <Button 
                         @click="navigateTo(`/clientes/${cliente.id}/edit`)"
                         variant="secondary"
@@ -22,43 +24,43 @@
             </div>
         </template>
 
-        <div class="p-6">
-            <div class="overflow-hidden bg-white shadow sm:rounded-lg">
+        <div class="workspace-page">
+            <div class="workspace-card overflow-hidden p-0">
                 <div class="px-4 py-6 sm:px-6">
                     <div class="flex items-center">
                         <div class="h-12 w-12 flex-shrink-0">
-                            <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-gray-500">
+                            <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 shadow-sm">
                                 <span class="text-xl font-medium leading-none text-white">
                                     {{ cliente.nombre.charAt(0).toUpperCase() }}
                                 </span>
                             </span>
                         </div>
                         <div class="ml-4">
-                            <h3 class="text-lg font-medium leading-6 text-gray-900">
-                                {{ cliente.nombre }}
+                            <h3 class="text-lg font-semibold leading-6 text-slate-900">
+                                Información de contacto
                             </h3>
-                            <p class="mt-1 text-sm text-gray-500">
+                            <p class="mt-1 text-sm text-slate-500">
                                 Cliente desde {{ formatDate(cliente.created_at) }}
                             </p>
                         </div>
                     </div>
                 </div>
-                <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
-                    <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="border-t border-slate-100 px-4 py-5 sm:p-0">
+                    <dl class="sm:divide-y sm:divide-slate-100">
                         <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-5">
-                            <dt class="text-sm font-medium text-gray-500">Email</dt>
-                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                            <dt class="text-sm font-medium text-slate-500">Email</dt>
+                            <dd class="mt-1 text-sm text-slate-900 sm:col-span-2 sm:mt-0">
                                 {{ cliente.email }}
                             </dd>
                         </div>
                         <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-5">
-                            <dt class="text-sm font-medium text-gray-500">Teléfono</dt>
-                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                            <dt class="text-sm font-medium text-slate-500">Teléfono</dt>
+                            <dd class="mt-1 text-sm text-slate-900 sm:col-span-2 sm:mt-0">
                                 {{ cliente.telefono }}
                             </dd>
                         </div>
                         <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-5">
-                            <dt class="text-sm font-medium text-gray-500">Estado</dt>
+                            <dt class="text-sm font-medium text-slate-500">Estado</dt>
                             <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                                 <span :class="[
                                     'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
@@ -74,7 +76,7 @@
 
             <!-- Historial de Facturas -->
             <div class="mt-8">
-                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">
+                <h3 class="workspace-section-title mb-4">
                     Historial de Facturas
                 </h3>
                 <Table :columns="columns" :items="facturas">

@@ -1,38 +1,48 @@
-FROM php:8.2-fpm
+FROM node:22-alpine AS frontend
 
-# Instalar dependencias
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    zip \
-    unzip
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
 
-# Instalar extensión Redis
-RUN pecl install redis && docker-php-ext-enable redis
+FROM php:8.3-cli
 
-# Limpiar cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
+        libonig-dev \
+        libpng-dev \
+        libpq-dev \
+        libxml2-dev \
+        libzip-dev \
+        unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" bcmath dom exif gd mbstring pcntl pdo_pgsql zip \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar extensiones PHP
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Obtener Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --no-scripts \
+    --optimize-autoloader
 
-# Establecer directorio de trabajo
-WORKDIR /var/www
+COPY . .
+COPY --from=frontend /app/public/build ./public/build
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 
-# Copiar archivos de la aplicación
-COPY . /var/www
+RUN php artisan package:discover --ansi \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod +x /usr/local/bin/docker-entrypoint
 
-# Establecer permisos
-RUN chown -R www-data:www-data /var/www
-
-# Exponer puerto 9000
-EXPOSE 9000
-
-# Iniciar PHP-FPM
-CMD ["php-fpm"] 
+USER www-data
+EXPOSE 10000
+CMD ["docker-entrypoint"]

@@ -1,68 +1,71 @@
 <template>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
-                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
-                    {{ albaran ? 'Editar Albarán' : 'Nuevo Albarán' }}
-                </h2>
+    <SidebarLayout>
+        <template #header>
+            <div class="workspace-heading">
+                <div>
+                    <p class="workspace-eyebrow">Seguimiento de pedidos</p>
+                    <h1 class="workspace-title">{{ albaran ? 'Editar albarán' : 'Nuevo albarán' }}</h1>
+                    <p class="workspace-description">Añade el cliente, los productos y las cantidades del pedido.</p>
+                </div>
+            </div>
+        </template>
 
+        <div class="workspace-page">
+            <div class="workspace-card">
                 <form @submit.prevent="submit" class="space-y-6">
                     <!-- Cliente -->
                     <div>
-                        <label for="cliente_id" class="block text-sm font-medium text-gray-700">Cliente</label>
-                        <select id="cliente_id" 
-                                v-model="form.cliente_id"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">Seleccionar cliente</option>
-                            <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">
-                                {{ cliente.nombre }}
-                            </option>
-                        </select>
-                        <div v-if="form.errors.cliente_id" class="text-red-500 text-sm mt-1">
+                        <label for="cliente_id" class="workspace-field-label">Cliente</label>
+                        <ClientSearchSelect
+                            id="cliente_id"
+                            v-model="form.cliente_id"
+                            :clients="clientes"
+                            @change="form.clearErrors('cliente_id')"
+                        />
+                        <div v-if="form.errors.cliente_id" class="mt-1 text-sm font-medium text-rose-600">
                             {{ form.errors.cliente_id }}
                         </div>
                     </div>
 
                     <!-- Fecha -->
                     <div>
-                        <label for="fecha" class="block text-sm font-medium text-gray-700">Fecha</label>
+                        <label for="fecha" class="workspace-field-label">Fecha</label>
                         <input type="date" 
                                id="fecha" 
                                v-model="form.fecha"
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <div v-if="form.errors.fecha" class="text-red-500 text-sm mt-1">
+                               class="workspace-field">
+                        <div v-if="form.errors.fecha" class="mt-1 text-sm font-medium text-rose-600">
                             {{ form.errors.fecha }}
                         </div>
                     </div>
 
                     <!-- Estado -->
                     <div>
-                        <label for="estado" class="block text-sm font-medium text-gray-700">Estado</label>
+                        <label for="estado" class="workspace-field-label">Estado</label>
                         <select id="estado" 
                                 v-model="form.estado"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                class="workspace-field"
+                                required>
                             <option value="pendiente">Pendiente</option>
-                            <option value="en_proceso">En Proceso</option>
                             <option value="completado">Completado</option>
-                            <option value="entregado">Entregado</option>
                         </select>
-                        <div v-if="form.errors.estado" class="text-red-500 text-sm mt-1">
+                        <div v-if="form.errors.estado" class="mt-1 text-sm font-medium text-rose-600">
                             {{ form.errors.estado }}
                         </div>
                     </div>
 
                     <!-- Productos -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Productos</label>
+                        <label class="workspace-field-label mb-3">Productos</label>
                         <div class="space-y-4">
-                            <div v-for="(producto, index) in form.productos" :key="index" class="flex items-center gap-4">
+                            <div v-for="(producto, index) in form.productos" :key="index" class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-end">
                                 <div class="flex-1">
                                     <!-- Toggle entre búsqueda y desplegable -->
                                     <div class="flex items-center mb-2">
                                         <button 
                                             type="button" 
                                             @click="toggleSearchMode(index)"
-                                            class="text-sm text-indigo-600 hover:text-indigo-800">
+                                            class="text-sm font-semibold text-sky-800 transition hover:text-sky-950">
                                             {{ searchMode[index] ? 'Usar lista desplegable' : 'Usar buscador' }}
                                         </button>
                                     </div>
@@ -73,17 +76,17 @@
                                             type="text"
                                             v-model="searchQueries[index]"
                                             @input="() => buscarProductos(index)"
-                                            placeholder="Buscar producto por nombre o ID..."
-                                            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                            placeholder="Buscar producto por número o nombre..."
+                                            class="workspace-field"
                                         />
                                         <!-- Resultados de búsqueda -->
                                         <div v-if="searchResults[index].length > 0" 
-                                             class="absolute z-10 w-full mt-1 bg-white shadow-lg max-h-60 rounded-md py-1 text-base overflow-auto">
+                                             class="absolute z-10 mt-2 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 text-base shadow-xl">
                                             <div v-for="result in searchResults[index]" 
                                                  :key="result.id"
                                                  @click="seleccionarProducto(result, index)"
-                                                 class="cursor-pointer hover:bg-gray-100 px-4 py-2">
-                                                {{ result.id }} - {{ result.nombre }} - {{ formatPrice(result.precio) }}€
+                                                 class="cursor-pointer px-4 py-2 text-sm text-slate-700 transition hover:bg-sky-50 hover:text-sky-900">
+                                                #{{ result.id }} - {{ result.nombre }} - {{ formatPrice(result.precio) }}€ (IVA incl.)
                                             </div>
                                         </div>
                                     </div>
@@ -91,59 +94,73 @@
                                     <!-- Selector desplegable -->
                                     <select v-else
                                             v-model="form.productos[index].producto_id"
-                                            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                            class="workspace-field"
+                                            required>
                                         <option value="">Seleccionar producto</option>
                                         <option v-for="p in productos" :key="p.id" :value="p.id">
-                                            {{ p.id }} - {{ p.nombre }} - {{ formatPrice(p.precio) }}€
+                                            #{{ p.id }} - {{ p.nombre }} - {{ formatPrice(p.precio) }}€ (IVA incl.)
                                         </option>
                                     </select>
+                                    <p v-if="form.errors[`productos.${index}.producto_id`]" class="mt-1 text-sm text-rose-700">
+                                        {{ form.errors[`productos.${index}.producto_id`] }}
+                                    </p>
                                 </div>
-                                <div class="w-32">
+                                <div class="w-full sm:w-32">
                                     <input type="number" 
                                            v-model="producto.cantidad"
                                            min="1"
                                            placeholder="Cantidad"
-                                           class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                           aria-label="Cantidad"
+                                           class="workspace-field"
+                                           required>
+                                    <p v-if="form.errors[`productos.${index}.cantidad`]" class="mt-1 text-sm text-rose-700">
+                                        {{ form.errors[`productos.${index}.cantidad`] }}
+                                    </p>
                                 </div>
                                 <button type="button" 
                                         @click="eliminarProducto(index)"
-                                        class="text-red-600 hover:text-red-900">
-                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        aria-label="Eliminar producto"
+                                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center self-end rounded-xl text-rose-600 transition hover:bg-rose-100 hover:text-rose-800 sm:self-auto">
+                                    <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
                             </div>
                         </div>
+                        <p v-if="form.errors.productos" class="mt-2 text-sm text-rose-700">
+                            {{ form.errors.productos }}
+                        </p>
                         <button type="button" 
                                 @click="agregarProducto"
-                                class="mt-2 inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                class="workspace-button-secondary mt-4">
                             Agregar Producto
                         </button>
                     </div>
 
                     <!-- Observaciones -->
                     <div>
-                        <label for="observaciones" class="block text-sm font-medium text-gray-700">Observaciones</label>
-                        <textarea id="observaciones" 
-                                  v-model="form.observaciones" 
-                                  rows="3" 
-                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+                        <label for="observaciones" class="workspace-field-label">Observaciones</label>
+                        <textarea id="observaciones"
+                                  v-model="form.notas"
+                                  rows="3"
+                                  class="workspace-field"></textarea>
                     </div>
 
                     <!-- Total -->
-                    <div class="border-t pt-4">
-                        <div class="text-right">
-                            <span class="text-lg font-semibold">Total: {{ formatPrice(calcularTotal()) }}€</span>
+                    <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <div class="flex flex-col justify-between gap-2 text-sm sm:flex-row sm:items-center">
+                            <span class="font-medium text-slate-600">Total del albarán (IVA incluido)</span>
+                            <span class="text-2xl font-bold tracking-tight text-slate-950">{{ formatPrice(calcularTotal()) }}€</span>
                         </div>
                     </div>
 
                     <!-- Botones -->
-                    <div class="flex justify-end space-x-3">
-                        <Link href="/albaranes" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <div class="flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                        <Link href="/albaranes" class="workspace-button-secondary">
                             Cancelar
                         </Link>
                         <button type="submit" 
-                                class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                class="workspace-button-primary"
                                 :disabled="form.processing">
                             {{ albaran ? 'Actualizar' : 'Crear' }}
                         </button>
@@ -151,12 +168,14 @@
                 </form>
             </div>
         </div>
-    </div>
+    </SidebarLayout>
 </template>
 
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref, reactive } from 'vue';
+import { ref } from 'vue';
+import SidebarLayout from '@/Layouts/SidebarLayout.vue';
+import ClientSearchSelect from '@/Components/ClientSearchSelect.vue';
 
 const props = defineProps({
     albaran: {
@@ -173,34 +192,44 @@ const props = defineProps({
     }
 });
 
+const initialProductos = (props.albaran?.productos || []).map(producto => ({
+    producto_id: Number(producto.id),
+    cantidad: Number(producto.pivot?.cantidad || 1)
+}));
+
 const form = useForm({
     cliente_id: props.albaran?.cliente_id || '',
     fecha: props.albaran?.fecha || new Date().toISOString().split('T')[0],
     estado: props.albaran?.estado || 'pendiente',
-    productos: props.albaran?.productos || [],
-    observaciones: props.albaran?.observaciones || ''
+    productos: initialProductos,
+    notas: props.albaran?.notas || ''
 });
 
-const searchQueries = ref([]);
-const searchResults = ref([]);
-const searchMode = ref([]);
+const searchQueries = ref(initialProductos.map(producto => {
+    const info = props.productos.find(item => Number(item.id) === producto.producto_id);
+    return info ? `#${info.id} - ${info.nombre}` : '';
+}));
+const searchResults = ref(initialProductos.map(() => []));
+const searchMode = ref(initialProductos.map(() => false));
 
 const buscarProductos = (index) => {
-    const query = searchQueries.value[index]?.toLowerCase();
+    const query = searchQueries.value[index]?.trim().toLowerCase();
     if (!query) {
         searchResults.value[index] = [];
         return;
     }
 
-    searchResults.value[index] = props.productos.filter(producto => 
-        producto.id.toString().includes(query) ||
+    const numberQuery = query.replace(/^#/, '').split(/[\s-]/, 1)[0];
+
+    searchResults.value[index] = props.productos.filter(producto =>
+        (numberQuery && producto.id.toString().includes(numberQuery)) ||
         producto.nombre.toLowerCase().includes(query)
-    ).slice(0, 10); // Limitamos a 10 resultados para mejor rendimiento
+    ).slice(0, 10);
 };
 
 const seleccionarProducto = (producto, index) => {
     form.productos[index].producto_id = producto.id;
-    searchQueries.value[index] = `${producto.id} - ${producto.nombre}`;
+    searchQueries.value[index] = `#${producto.id} - ${producto.nombre}`;
     searchResults.value[index] = [];
 };
 
@@ -211,7 +240,7 @@ const agregarProducto = () => {
     });
     searchQueries.value.push('');
     searchResults.value.push([]);
-    searchMode.value.push(false);
+    searchMode.value.push(true);
 };
 
 const eliminarProducto = (index) => {
@@ -227,8 +256,8 @@ const toggleSearchMode = (index) => {
 
 const calcularTotal = () => {
     return form.productos.reduce((total, item) => {
-        const producto = props.productos.find(p => p.id === item.producto_id);
-        return total + (producto ? producto.precio * item.cantidad : 0);
+        const producto = props.productos.find(p => Number(p.id) === Number(item.producto_id));
+        return total + (producto ? Number(producto.precio) * Number(item.cantidad) : 0);
     }, 0);
 };
 
@@ -240,6 +269,16 @@ const formatPrice = (price) => {
 };
 
 const submit = () => {
+    if (!form.cliente_id) {
+        form.setError('cliente_id', 'Debe seleccionar un cliente');
+        return;
+    }
+
+    if (form.productos.length === 0) {
+        form.setError('productos', 'Añade al menos un producto');
+        return;
+    }
+
     if (props.albaran) {
         form.put(`/albaranes/${props.albaran.id}`);
     } else {

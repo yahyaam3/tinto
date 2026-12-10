@@ -1,120 +1,117 @@
 <template>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
-                <!-- Encabezado -->
-                <div class="flex justify-between items-start mb-8">
+    <SidebarLayout>
+        <template #header>
+            <div class="workspace-heading">
+                <div>
+                    <p class="workspace-eyebrow">Detalle del pedido</p>
+                    <h1 class="workspace-title">Albarán {{ albaran.numero }}</h1>
+                    <p class="workspace-description">Fecha: {{ formatDate(albaran.fecha) }}</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a :href="route('albaranes.pdf', albaran.id)"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="workspace-button-secondary">
+                        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        PDF A5
+                    </a>
+                    <Link :href="route('albaranes.edit', albaran.id)" class="workspace-button-primary">
+                        Editar albarán
+                    </Link>
+                </div>
+            </div>
+        </template>
+
+        <div class="workspace-page workspace-card">
+            <!-- Estado -->
+            <div class="mb-6">
+                <span :class="{
+                    'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold': true,
+                    'bg-amber-100 text-amber-800': albaran.estado === 'pendiente',
+                    'bg-blue-100 text-blue-800': albaran.estado === 'en_proceso',
+                    'bg-emerald-100 text-emerald-800': albaran.estado === 'completado',
+                    'bg-violet-100 text-violet-800': albaran.estado === 'entregado'
+                }">
+                    {{ formatEstado(albaran.estado) }}
+                </span>
+            </div>
+
+            <!-- Información del Cliente -->
+            <div class="mb-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                <h3 class="workspace-section-title mb-4">Información del cliente</h3>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <h2 class="text-2xl font-semibold text-gray-800">Albarán {{ albaran.numero }}</h2>
-                        <p class="text-gray-600">Fecha: {{ formatDate(albaran.fecha) }}</p>
+                        <p class="text-sm font-medium text-slate-500">Nombre</p>
+                        <p class="mt-1 font-semibold text-slate-900">{{ albaran.cliente.nombre }}</p>
                     </div>
-                    <div class="flex space-x-3">
-                        <Link :href="route('albaranes.pdf', albaran.id)" 
-                              class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                            PDF Completo
-                        </Link>
-                        <Link :href="route('albaranes.ticket', albaran.id)" 
-                              class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                            </svg>
-                            Ticket
-                        </Link>
-                        <Link :href="route('albaranes.edit', albaran.id)" 
-                              class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
-                            Editar
-                        </Link>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Teléfono</p>
+                        <p class="mt-1 font-semibold text-slate-900">{{ albaran.cliente.telefono }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Email</p>
+                        <p class="mt-1 font-semibold text-slate-900">{{ albaran.cliente.email || '-' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Dirección</p>
+                        <p class="mt-1 font-semibold text-slate-900">{{ albaran.cliente.direccion || '-' }}</p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Estado -->
-                <div class="mb-8">
-                    <span :class="{
-                        'px-3 py-1 text-sm font-semibold rounded-full': true,
-                        'bg-yellow-100 text-yellow-800': albaran.estado === 'pendiente',
-                        'bg-blue-100 text-blue-800': albaran.estado === 'en_proceso',
-                        'bg-green-100 text-green-800': albaran.estado === 'completado',
-                        'bg-purple-100 text-purple-800': albaran.estado === 'entregado'
-                    }">
-                        {{ formatEstado(albaran.estado) }}
-                    </span>
-                </div>
-
-                <!-- Información del Cliente -->
-                <div class="bg-gray-50 p-4 rounded-lg mb-8">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Información del Cliente</h3>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <p class="text-sm font-medium text-gray-500">Nombre</p>
-                            <p class="text-gray-900">{{ albaran.cliente.nombre }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-500">Teléfono</p>
-                            <p class="text-gray-900">{{ albaran.cliente.telefono }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-500">Email</p>
-                            <p class="text-gray-900">{{ albaran.cliente.email }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-500">Dirección</p>
-                            <p class="text-gray-900">{{ albaran.cliente.direccion }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Productos -->
-                <div class="mb-8">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Productos</h3>
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+            <!-- Productos -->
+            <div class="mb-8">
+                <h3 class="workspace-section-title mb-4">Productos</h3>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-100">
+                        <thead class="bg-slate-50/80">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     Producto
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     Cantidad
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Precio Unitario
+                                <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Precio Unitario (IVA incluido)
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Subtotal
+                                <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Subtotal (IVA incluido)
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            <tr v-for="producto in albaran.productos" :key="producto.id">
-                                <td class="px-6 py-4 whitespace-nowrap">{{ producto.nombre }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">{{ producto.pivot.cantidad }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">{{ formatPrice(producto.precio) }}€</td>
-                                <td class="px-6 py-4 whitespace-nowrap">{{ formatPrice(producto.precio * producto.pivot.cantidad) }}€</td>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            <tr v-for="producto in albaran.productos" :key="producto.id" class="hover:bg-slate-50/70">
+                                <td class="px-5 py-4 text-sm font-medium text-slate-900">{{ producto.nombre }}</td>
+                                <td class="px-5 py-4 text-sm text-slate-700">{{ producto.pivot.cantidad }}</td>
+                                <td class="px-5 py-4 text-sm text-slate-700">{{ formatPrice(producto.pivot.precio_unitario) }}€</td>
+                                <td class="px-5 py-4 text-sm font-semibold text-slate-900">{{ formatPrice(producto.pivot.subtotal) }}€</td>
                             </tr>
                         </tbody>
-                        <tfoot class="bg-gray-50">
+                        <tfoot class="bg-emerald-50/70">
                             <tr>
-                                <td colspan="3" class="px-6 py-4 text-right font-medium">Total:</td>
-                                <td class="px-6 py-4 whitespace-nowrap font-bold">{{ formatPrice(albaran.total) }}€</td>
+                                <td colspan="3" class="px-5 py-4 text-right font-semibold text-slate-700">Total del albarán (IVA incluido):</td>
+                                <td class="px-5 py-4 whitespace-nowrap font-bold text-slate-950">{{ formatPrice(albaran.total) }}€</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
+            </div>
 
-                <!-- Observaciones -->
-                <div v-if="albaran.observaciones" class="bg-gray-50 p-4 rounded-lg">
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Observaciones</h3>
-                    <p class="text-gray-700 whitespace-pre-line">{{ albaran.observaciones }}</p>
-                </div>
+            <!-- Observaciones -->
+            <div v-if="albaran.notas" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                <h3 class="workspace-section-title mb-2">Observaciones</h3>
+                <p class="whitespace-pre-line text-sm leading-6 text-slate-700">{{ albaran.notas }}</p>
             </div>
         </div>
-    </div>
+    </SidebarLayout>
 </template>
 
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import SidebarLayout from '@/Layouts/SidebarLayout.vue';
 
 const props = defineProps({
     albaran: {

@@ -1,120 +1,139 @@
 <template>
     <SidebarLayout>
         <template #header>
-            <div class="flex justify-between items-center">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    {{ cliente ? 'Editar Cliente' : 'Nuevo Cliente' }}
-                </h2>
+            <div class="workspace-heading">
+                <div>
+                    <p class="workspace-eyebrow">Gestión de clientes</p>
+                    <h1 class="workspace-title">{{ cliente ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+                    <p class="workspace-description">Completa los datos de contacto para mantener la ficha al día.</p>
+                </div>
             </div>
         </template>
 
-        <div class="py-6">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-lg shadow p-6">
-                    <form @submit.prevent="submit">
+        <div class="workspace-page">
+                <div class="workspace-card mx-auto max-w-3xl">
+                    <form class="grid grid-cols-1 gap-5 md:grid-cols-2" autocomplete="off" @submit.prevent="submit">
                         <!-- Nombre -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <div class="md:col-span-2">
+                            <label for="cliente-nombre" class="workspace-field-label">Nombre</label>
                             <input 
+                                id="cliente-nombre"
                                 type="text"
                                 v-model="form.nombre"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                autocomplete="off"
+                                :aria-invalid="Boolean(form.errors.nombre)"
+                                class="workspace-field"
+                                :class="form.errors.nombre ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100' : ''"
                                 required
                             >
+                            <p v-if="form.errors.nombre" class="mt-1 text-sm text-rose-700">{{ form.errors.nombre }}</p>
                         </div>
 
                         <!-- Email (Opcional) -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Email (Opcional)</label>
+                        <div>
+                            <label for="cliente-email" class="workspace-field-label">Email (opcional)</label>
                             <input 
+                                id="cliente-email"
                                 type="email"
                                 v-model="form.email"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                autocomplete="off"
+                                :aria-invalid="Boolean(form.errors.email)"
+                                class="workspace-field"
+                                :class="form.errors.email ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100' : ''"
                             >
+                            <p v-if="form.errors.email" class="mt-1 text-sm text-rose-700">{{ form.errors.email }}</p>
                         </div>
 
-                        <!-- Teléfono -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Teléfono</label>
+                        <!-- Teléfono (Opcional) -->
+                        <div>
+                            <label for="cliente-telefono" class="workspace-field-label">Teléfono (opcional)</label>
                             <input 
+                                id="cliente-telefono"
                                 type="text"
                                 v-model="form.telefono"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                required
+                                autocomplete="off"
+                                :aria-invalid="Boolean(form.errors.telefono)"
+                                class="workspace-field"
+                                :class="form.errors.telefono ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100' : ''"
                             >
+                            <p v-if="form.errors.telefono" class="mt-1 text-sm text-rose-700">{{ form.errors.telefono }}</p>
                         </div>
 
                         <!-- NIF (Opcional) -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">NIF (Opcional)</label>
+                        <div>
+                            <label for="cliente-nif" class="workspace-field-label">NIF (opcional)</label>
                             <input 
+                                id="cliente-nif"
                                 type="text"
                                 v-model="form.nif"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                autocomplete="off"
+                                :aria-invalid="Boolean(form.errors.nif)"
+                                class="workspace-field"
+                                :class="form.errors.nif ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100' : ''"
                             >
+                            <p v-if="form.errors.nif" class="mt-1 text-sm text-rose-700">{{ form.errors.nif }}</p>
                         </div>
 
                         <!-- Dirección (Opcional) -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Dirección </label>
+                        <div class="md:col-span-2">
+                            <label for="cliente-direccion" class="workspace-field-label">Dirección (opcional)</label>
                             <input 
+                                id="cliente-direccion"
                                 type="text"
                                 v-model="form.direccion"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                autocomplete="off"
+                                :aria-invalid="Boolean(form.errors.direccion)"
+                                class="workspace-field"
+                                :class="form.errors.direccion ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100' : ''"
                             >
+                            <p v-if="form.errors.direccion" class="mt-1 text-sm text-rose-700">{{ form.errors.direccion }}</p>
                         </div>
 
-                        <div class="flex justify-end space-x-2">
+                        <div class="flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-5 sm:flex-row md:col-span-2">
                             <Link 
                                 href="/clientes"
-                                class="px-4 py-2 border rounded-md hover:bg-gray-100"
+                                class="workspace-button-secondary"
                             >
                                 Cancelar
                             </Link>
                             <button 
                                 type="submit"
-                                class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                                class="workspace-button-primary"
+                                :disabled="form.processing"
                             >
-                                {{ cliente ? 'Actualizar' : 'Crear' }}
+                                {{ form.processing ? 'Guardando…' : (cliente ? 'Actualizar' : 'Crear') }}
                             </button>
                         </div>
                     </form>
-                </div>
             </div>
         </div>
     </SidebarLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import SidebarLayout from '@/Layouts/SidebarLayout.vue';
 
 const props = defineProps({
     cliente: {
         type: Object,
         default: null
-    },
-    errors: {
-        type: Object,
-        default: () => ({})
     }
 });
 
-const form = ref({
+const form = useForm({
     nombre: props.cliente?.nombre || '',
     email: props.cliente?.email || '',
     telefono: props.cliente?.telefono || '',
     nif: props.cliente?.nif || '',
-    direccion: props.cliente?.direccion || '',
-    estado: 'activo'
+    direccion: props.cliente?.direccion || ''
 });
 
 const submit = () => {
     if (props.cliente) {
-        router.put(`/clientes/${props.cliente.id}`, form.value);
+        form.put(route('clientes.update', props.cliente.id), { preserveScroll: true });
     } else {
-        router.post('/clientes', form.value);
+        form.post(route('clientes.store'), { preserveScroll: true });
     }
 };
 </script> 

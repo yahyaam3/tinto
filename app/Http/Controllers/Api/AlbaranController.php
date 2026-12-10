@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cliente;
-use App\Models\Albaran;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class AlbaranController extends Controller
@@ -15,7 +13,8 @@ class AlbaranController extends Controller
         Log::info('Buscando albaranes sin facturar para el cliente: ' . $cliente->id);
         
         $albaranes = $cliente->albaranes()
-            ->whereNull('factura_id')
+            ->availableForInvoicing()
+            ->orderBy('fecha')
             ->with(['productos' => function($query) {
                 $query->select('productos.*', 'albaran_producto.cantidad', 'albaran_producto.precio_unitario');
             }])

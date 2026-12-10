@@ -20,14 +20,29 @@ createInertiaApp({
     },
     progress: {
         color: '#4B5563',
+        showSpinner: false,
     },
     // Optimizaciones para mejorar el rendimiento
     preserveState: true,
     preserveScroll: true,
     scrollBehavior: 'smooth',
-    // Cache de páginas
+    // Cache de páginas mejorado
     cache: {
-        max: 10,
-        ttl: 1000 * 60 * 5 // 5 minutos
+        max: 20,
+        ttl: 1000 * 60 * 15,
+        exclude: ['dashboard']
+    },
+    // Configuración de lazy loading
+    resolve: (name) => {
+        const pages = import.meta.glob('./Pages/**/*.vue', { eager: false });
+        return pages[`./Pages/${name}.vue`]();
+    },
+    // Optimización de assets
+    head: {
+        titleTemplate: '%s - Tintorería',
+        meta: [
+            { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1' },
+            { name: 'description', content: 'Sistema de gestión de tintorería' }
+        ]
     }
 });

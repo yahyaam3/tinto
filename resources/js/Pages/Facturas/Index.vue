@@ -1,40 +1,48 @@
 <template>
     <SidebarLayout>
-        <div class="p-6">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-semibold text-gray-900">Facturas</h2>
+        <div class="mx-auto max-w-7xl">
+            <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-900 shadow-sm">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        Facturación
+                    </div>
+                    <h1 class="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Facturas</h1>
+                    <p class="mt-2 text-sm text-slate-600">Consulta, gestiona y descarga tus facturas.</p>
+                </div>
                 <Link
                     href="/facturas/create"
-                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-900 focus:outline-none focus:ring-4 focus:ring-sky-200"
                 >
-                    Nueva Factura
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 5v14m-7-7h14" />
+                    </svg>
+                    Nueva factura
                 </Link>
             </div>
 
-            <div class="bg-white rounded-lg shadow">
-                <!-- Filtros -->
-                <div class="p-6 border-b border-gray-200">
-                    <div class="flex gap-4">
-                        <div class="flex-1">
-                            <input
-                                v-model="search"
-                                type="text"
-                                placeholder="Buscar por cliente..."
-                                class="w-full px-4 py-2 border rounded-md"
-                                @input="debouncedSearch"
-                            >
-                        </div>
-                        <select
-                            v-model="estado"
-                            class="px-4 py-2 border rounded-md"
-                            @change="filtrar"
-                        >
-                            <option value="todos">Todos los estados</option>
-                            <option value="pendiente">Pendiente</option>
-                            <option value="pagada">Pagada</option>
-                        </select>
-                    </div>
+            <div class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_220px] sm:p-5">
+                <div class="flex-1">
+                    <input
+                        v-model="search"
+                        type="text"
+                        placeholder="Buscar por cliente..."
+                        aria-label="Buscar facturas por cliente"
+                        class="block w-full rounded-xl border-slate-200 py-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                        @input="debouncedSearch"
+                    >
                 </div>
+                <select
+                    v-model="estado"
+                    aria-label="Filtrar facturas por estado"
+                    class="block w-full rounded-xl border-slate-200 py-3 text-sm text-slate-700 shadow-sm focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                    @change="filtrar"
+                >
+                    <option value="todos">Todos los estados</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="pagada">Pagada</option>
+                </select>
+            </div>
 
                 <!-- Tabla Responsive -->
                 <ResponsiveTable 
@@ -60,47 +68,27 @@
                     <!-- Plantilla para las acciones -->
                     <template #actions="{ item: factura }">
                         <!-- En vista móvil, los botones son más grandes y más fáciles de tocar -->
-                        <Link 
+                        <a
                             :href="route('facturas.pdf', factura.id)"
-                            class="md:text-blue-600 md:hover:text-blue-900 md:mr-3 px-3 py-2 md:p-0 bg-blue-100 md:bg-transparent text-blue-700 rounded-md inline-flex items-center"
+                            class="inline-flex items-center rounded-lg px-3 py-2 text-sm font-semibold text-sky-800 transition hover:bg-sky-50"
                             target="_blank"
+                            rel="noopener noreferrer"
                         >
                             <svg class="md:hidden w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                             PDF
-                        </Link>
-                        
-                        <Link 
-                            :href="route('facturas.edit', factura.id)"
-                            class="md:text-indigo-600 md:hover:text-indigo-900 md:mr-3 px-3 py-2 md:p-0 bg-indigo-100 md:bg-transparent text-indigo-700 rounded-md inline-flex items-center mt-2 md:mt-0"
-                        >
-                            <svg class="md:hidden w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                            Editar
-                        </Link>
+                        </a>
                         
                         <button 
                             v-if="factura.estado === 'pendiente'" 
                             @click="marcarComoPagada(factura)"
-                            class="md:text-green-600 md:hover:text-green-900 md:mr-3 px-3 py-2 md:p-0 bg-green-100 md:bg-transparent text-green-700 rounded-md inline-flex items-center mt-2 md:mt-0"
+                            class="mt-2 inline-flex items-center rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 md:mt-0"
                         >
                             <svg class="md:hidden w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                             Pagada
                         </button>
-                        
-                        <button
-                            @click="eliminarFactura(factura)"
-                            class="md:text-red-600 md:hover:text-red-900 px-3 py-2 md:p-0 bg-red-100 md:bg-transparent text-red-700 rounded-md inline-flex items-center mt-2 md:mt-0"
-                        >
-                            <svg class="md:hidden w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            Eliminar
-                        </button>
                     </template>
                 </ResponsiveTable>
 
-                <!-- Paginación -->
-                <div class="p-6 border-t border-gray-200">
-                    <Pagination :links="facturas.links" />
-                </div>
-            </div>
         </div>
     </SidebarLayout>
 </template>
@@ -109,7 +97,6 @@
 import { ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import SidebarLayout from '@/Layouts/SidebarLayout.vue';
-import Pagination from '@/Components/Pagination.vue';
 import ResponsiveTable from '@/Components/ResponsiveTable.vue';
 import debounce from 'lodash/debounce';
 
@@ -117,7 +104,6 @@ export default {
     components: {
         Link,
         SidebarLayout,
-        Pagination,
         ResponsiveTable
     },
 
@@ -135,7 +121,7 @@ export default {
             { key: 'numero', label: 'Nº Factura' },
             { key: 'cliente.nombre', label: 'Cliente' },
             { key: 'fecha', label: 'Fecha' },
-            { key: 'total', label: 'Total' },
+            { key: 'total', label: 'Total (IVA incluido)' },
             { key: 'estado', label: 'Estado' }
         ];
 
@@ -168,12 +154,6 @@ export default {
             }
         };
 
-        const eliminarFactura = (factura) => {
-            if (confirm('¿Estás seguro de que deseas eliminar esta factura?')) {
-                router.delete(`/facturas/${factura.id}`);
-            }
-        };
-
         const formatDate = (date) => {
             return new Date(date).toLocaleDateString();
         };
@@ -196,7 +176,6 @@ export default {
             debouncedSearch,
             filtrar,
             marcarComoPagada,
-            eliminarFactura,
             formatDate,
             formatPrice,
             estadoClase

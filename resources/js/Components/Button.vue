@@ -2,12 +2,12 @@
     <button
         :type="type"
         :class="[
-            'inline-flex items-center justify-center px-4 py-2 border rounded-md font-semibold text-xs uppercase tracking-widest transition ease-in-out duration-150',
-            variant === 'primary' && 'border-transparent bg-indigo-600 text-white hover:bg-indigo-500 focus:bg-indigo-700',
-            variant === 'secondary' && 'border-gray-300 bg-white text-gray-700 hover:text-gray-500 focus:border-indigo-300',
-            variant === 'danger' && 'border-transparent bg-red-600 text-white hover:bg-red-500 focus:bg-red-700',
-            variant === 'success' && 'border-transparent bg-green-600 text-white hover:bg-green-500 focus:bg-green-700',
-            disabled && 'opacity-50 cursor-not-allowed',
+            'inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-4 focus:ring-offset-2',
+            variant === 'primary' && 'border-sky-800 bg-sky-800 text-white hover:border-sky-900 hover:bg-sky-900 focus:ring-sky-200',
+            variant === 'secondary' && 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-100',
+            variant === 'danger' && 'border-rose-600 bg-rose-600 text-white hover:border-rose-700 hover:bg-rose-700 focus:ring-rose-200',
+            variant === 'success' && 'border-emerald-600 bg-emerald-600 text-white hover:border-emerald-700 hover:bg-emerald-700 focus:ring-emerald-200',
+            disabled && 'cursor-not-allowed opacity-50',
             size === 'sm' && 'px-2 py-1 text-xs',
             size === 'lg' && 'px-6 py-3 text-base',
         ]"

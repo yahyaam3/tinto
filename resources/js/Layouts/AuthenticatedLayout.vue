@@ -13,14 +13,14 @@
 
                         <!-- Navigation Links -->
                         <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
-                            <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                Dashboard
-                            </NavLink>
                             <NavLink :href="route('clientes.index')" :active="route().current('clientes.index')">
                                 Clientes
                             </NavLink>
                             <NavLink :href="route('productos.index')" :active="route().current('productos.index')">
                                 Productos
+                            </NavLink>
+                            <NavLink :href="route('albaranes.index')" :active="route().current('albaranes.index')">
+                                Albaranes
                             </NavLink>
                             <NavLink :href="route('facturas.index')" :active="route().current('facturas.index')">
                                 Facturas
@@ -110,14 +110,14 @@
                 class="sm:hidden"
             >
                 <div class="pt-2 pb-3 space-y-1">
-                    <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                        Dashboard
-                    </ResponsiveNavLink>
                     <ResponsiveNavLink :href="route('clientes.index')" :active="route().current('clientes.index')">
                         Clientes
                     </ResponsiveNavLink>
                     <ResponsiveNavLink :href="route('productos.index')" :active="route().current('productos.index')">
                         Productos
+                    </ResponsiveNavLink>
+                    <ResponsiveNavLink :href="route('albaranes.index')" :active="route().current('albaranes.index')">
+                        Albaranes
                     </ResponsiveNavLink>
                     <ResponsiveNavLink :href="route('facturas.index')" :active="route().current('facturas.index')">
                         Facturas

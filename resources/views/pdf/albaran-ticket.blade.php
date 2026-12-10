@@ -5,92 +5,98 @@
     <title>Albarán #{{ $albaran->numero }}</title>
     <style>
         @page {
-            margin: 0;
-            padding: 0;
-            width: 80mm;
+            size: A5 portrait;
+            margin: 12mm;
         }
         body {
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            line-height: 1.2;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            line-height: 1.4;
             margin: 0;
-            padding: 5mm;
-            width: 70mm;
+            padding: 0;
+            color: #111;
         }
         .header {
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 18px;
         }
         .empresa-nombre {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .empresa-marca {
+            color: #26443f;
             font-size: 13px;
             font-weight: bold;
-            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
         }
         .empresa-info {
-            font-size: 12px;
+            font-size: 11px;
             color: #000;
         }
         .linea-punteada {
             border-top: 1px dotted #000;
-            margin: 8px 0;
+            margin: 12px 0;
             width: 100%;
         }
         .datos-albaran {
-            margin: 8px 0;
-            font-size: 12px;
+            margin: 14px 0;
+            font-size: 11px;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 8px 0;
+            margin: 14px 0;
         }
         th {
             text-align: left;
-            font-weight: normal;
-            padding-bottom: 5px;
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            padding: 6px 4px;
         }
         td {
-            padding: 2px 0;
+            padding: 6px 4px;
+            border-bottom: 1px solid #ddd;
         }
         .cantidad {
-            width: 10%;
+            width: 11%;
             text-align: right;
-            padding-right: 5px;
         }
         .descripcion {
-            width: 50%;
+            width: 45%;
             text-align: left;
-            padding-left: 5px;
         }
         .precio {
             width: 20%;
             text-align: right;
-            padding-right: 5px;
         }
         .total-linea {
-            width: 20%;
+            width: 24%;
             text-align: right;
         }
         .totales {
-            margin-top: 8px;
+            margin: 18px 0 0 auto;
+            width: 60%;
             text-align: right;
-            font-size: 12px;
+            font-size: 11px;
         }
         .totales div {
-            margin: 3px 0;
+            margin: 5px 0;
         }
         .footer {
-            margin-top: 15px;
-            text-align: left;
-            font-size: 11px;
+            margin-top: 24px;
+            text-align: center;
+            font-size: 10px;
         }
     </style>
 </head>
 <body>
     <div class="header">
+        <div class="empresa-marca">TINTORERIA 7'S PRO-ECOLOGICA</div>
         <div class="empresa-nombre">
-            TINTORERIA 7'S PRO-ECOLOGICA<br>
-            MARIA TERESA VILA GABARRO
+            MAXIMO AMBROSSIO
         </div>
         <div class="empresa-info">
             40510501Y<br>
@@ -101,7 +107,7 @@
     <div class="linea-punteada"></div>
 
     <div class="datos-albaran">
-        {{ date('d/m/Y') }}    REF: {{ $albaran->numero }}<br>
+        Fecha: {{ date('d/m/Y') }}    REF: {{ $albaran->numero }}<br>
         CLIENTE: {{ $albaran->cliente->nombre }}<br>
         @if($albaran->cliente->direccion)
         DIR: {{ $albaran->cliente->direccion }}<br>
@@ -118,8 +124,8 @@
             <tr>
                 <th class="cantidad">Cant</th>
                 <th class="descripcion">Descripción</th>
-                <th class="precio">P.Unit</th>
-                <th class="total-linea">TOTAL</th>
+                <th class="precio">P.Unit<br>(IVA incl.)</th>
+                <th class="total-linea">Importe<br>(IVA incl.)</th>
             </tr>
         </thead>
         <tbody>
@@ -137,12 +143,8 @@
     <div class="linea-punteada"></div>
 
     <div class="totales">
-        <div>Subtotal: {{ number_format($albaran->total, 2) }} €</div>
-        <div>Descuento 0%: 0,00 €</div>
-        <div>A pagar: {{ number_format($albaran->total, 2) }} €</div>
-        <div>Entregado a cuenta: 0,00 €</div>
         <div style="margin-top: 5px; font-weight: bold;">
-            Total Debe: {{ number_format($albaran->total, 2) }} €
+            Total albarán (IVA incluido): {{ number_format($albaran->total, 2) }} €
         </div>
     </div>
 

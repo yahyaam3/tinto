@@ -1,62 +1,74 @@
 <template>
     <SidebarLayout>
         <template #header>
-            <div class="flex justify-between items-center">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    {{ producto ? 'Editar Producto' : 'Nuevo Producto' }}
-                </h2>
+            <div class="workspace-heading">
+                <div>
+                    <p class="workspace-eyebrow">Catálogo</p>
+                    <h1 class="workspace-title">{{ producto ? 'Editar producto' : 'Nuevo producto' }}</h1>
+                    <p class="workspace-description">Configura el nombre y el precio con IVA incluido.</p>
+                </div>
             </div>
         </template>
 
-        <div class="py-6">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-lg shadow p-6">
-                    <form @submit.prevent="submit">
+        <div class="workspace-page">
+                <div class="workspace-card mx-auto max-w-3xl">
+                    <form class="space-y-6" @submit.prevent="submit">
+                        <div class="flex items-start gap-3 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                            <svg aria-hidden="true" class="mt-0.5 h-5 w-5 shrink-0 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>
+                            <span v-if="producto">Número de producto: #{{ producto.id }}</span>
+                            <span v-else>El número de producto se asignará automáticamente al guardar.</span>
+                            </span>
+                        </div>
+
                         <!-- Nombre -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <div>
+                            <label for="producto-nombre" class="workspace-field-label">Nombre</label>
                             <input 
+                                id="producto-nombre"
                                 type="text"
                                 v-model="form.nombre"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="workspace-field"
                                 required
                             >
                         </div>
 
                         <!-- Precio -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Precio</label>
-                            <div class="relative mt-1 rounded-md shadow-sm">
+                        <div>
+                            <label for="producto-precio" class="workspace-field-label">Precio por unidad (IVA incluido)</label>
+                            <div class="relative mt-1">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                                    <span class="text-gray-500 sm:text-sm">€</span>
+                                    <span class="text-sm font-semibold text-slate-500">€</span>
                                 </div>
                                 <input 
+                                    id="producto-precio"
                                     type="number"
                                     v-model="form.precio"
                                     step="0.01"
                                     min="0"
-                                    class="block w-full rounded-md border-gray-300 pl-7 pr-12 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                    class="workspace-field pl-8"
                                     required
                                 >
                             </div>
                         </div>
 
-                        <div class="flex justify-end space-x-2">
+                        <div class="flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-5 sm:flex-row">
                             <Link 
                                 href="/productos"
-                                class="px-4 py-2 border rounded-md hover:bg-gray-100"
+                                class="workspace-button-secondary"
                             >
                                 Cancelar
                             </Link>
                             <button 
                                 type="submit"
-                                class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                                class="workspace-button-primary"
                             >
                                 {{ producto ? 'Actualizar' : 'Crear' }}
                             </button>
                         </div>
                     </form>
-                </div>
             </div>
         </div>
     </SidebarLayout>

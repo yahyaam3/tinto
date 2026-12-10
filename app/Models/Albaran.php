@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Albaran extends Model
@@ -21,21 +21,22 @@ class Albaran extends Model
         'fecha',
         'total',
         'estado',
-        'factura_id'
+        'factura_id',
+        'notas',
     ];
 
     protected $casts = [
         'fecha' => 'date',
-        'total' => 'decimal:2'
+        'total' => 'decimal:2',
     ];
 
     protected $attributes = [
-        'estado' => 'pendiente'
+        'estado' => 'pendiente',
     ];
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class);
+        return $this->belongsTo(Cliente::class)->withTrashed();
     }
 
     public function productos(): BelongsToMany
@@ -45,8 +46,15 @@ class Albaran extends Model
             ->withTimestamps();
     }
 
-    public function factura(): HasOne
+    public function factura(): BelongsTo
     {
-        return $this->hasOne(Factura::class);
+        return $this->belongsTo(Factura::class);
     }
-} 
+
+    public function scopeAvailableForInvoicing(Builder $query): Builder
+    {
+        return $query
+            ->whereNull('factura_id')
+            ->whereIn('estado', ['pendiente', 'completado']);
+    }
+}

@@ -20,17 +20,19 @@ class Factura extends Model
         'numero',
         'subtotal',
         'iva',
-        'total'
+        'total',
+        'precios_albaran_incluyen_iva',
     ];
 
     protected $casts = [
         'fecha' => 'date',
-        'total' => 'decimal:2'
+        'total' => 'decimal:2',
+        'precios_albaran_incluyen_iva' => 'boolean',
     ];
 
     public function cliente()
     {
-        return $this->belongsTo(Cliente::class);
+        return $this->belongsTo(Cliente::class)->withTrashed();
     }
 
     public function productos()
@@ -42,7 +44,7 @@ class Factura extends Model
 
     public function albaranes(): HasMany
     {
-        return $this->hasMany(Albaran::class);
+        return $this->hasMany(Albaran::class)->withTrashed();
     }
 
     public function pagos(): HasMany

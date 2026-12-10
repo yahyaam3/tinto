@@ -40,10 +40,11 @@
         .empresa-info {
             float: left;
         }
-        .empresa-nombre {
-            font-size: 20px;
-            font-weight: bold;
-            text-transform: uppercase;
+        .logo {
+            display: block;
+            width: 240px;
+            max-width: 100%;
+            height: auto;
             margin-bottom: 10px;
         }
         .empresa-detalle {
@@ -116,21 +117,6 @@
             font-size: 11px;
             padding: 20px 0;
         }
-        .print-button {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 10px 20px;
-            background: #333;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            z-index: 1000;
-        }
-        .print-button:hover {
-            background: #000;
-        }
         @media print {
             html, body {
                 height: 297mm;
@@ -140,9 +126,6 @@
             body {
                 padding: 20mm;
             }
-            .print-button {
-                display: none;
-            }
         }
     </style>
 </head>
@@ -150,13 +133,12 @@
     <div class="contenedor">
         <div class="header clearfix">
             <div class="empresa-info">
-                <div class="empresa-nombre">TINTORERIA 7'S PRO-ECOLOGICA</div>
+                <img class="logo" src="{{ public_path('images/tintoreria-logo.jpg') }}" alt="Tintorería 7'S Pro Ecológica">
                 <div class="empresa-detalle">
-                    Maria Teresa Vila Gabarro<br>
-                    NIF: 40510501Y<br>
                     Gravina, 35<br>
                     17480 Roses (Girona)<br>
-                    Tel.: 972152202
+                    Tel.: 972152202<br>
+                    Email: tintoreriaecoroses@gmail.com
                 </div>
             </div>
             <div class="factura-info">
@@ -199,8 +181,8 @@
                     <th class="albaran">ALBARÁN</th>
                     <th class="descripcion">DESCRIPCIÓN</th>
                     <th class="cantidad">CANTIDAD</th>
-                    <th class="precio">PRECIO UNIT.</th>
-                    <th class="total-linea">TOTAL</th>
+                    <th class="precio">PRECIO UNIT.<br>(SIN IVA)</th>
+                    <th class="total-linea">IMPORTE<br>(SIN IVA)</th>
                 </tr>
             </thead>
             <tbody>
@@ -217,9 +199,9 @@
         </table>
 
         <div class="totales">
-            <div>Base Imponible: {{ number_format($factura->subtotal, 2) }} €</div>
+            <div>Base imponible (sin IVA): {{ number_format($factura->subtotal, 2) }} €</div>
             <div>IVA (21%): {{ number_format($factura->iva, 2) }} €</div>
-            <div class="total-final">TOTAL: {{ number_format($factura->total, 2) }} €</div>
+            <div class="total-final">TOTAL (IVA incluido): {{ number_format($factura->total, 2) }} €</div>
         </div>
 
         <div class="footer">
@@ -228,6 +210,5 @@
         </div>
     </div>
 
-    <button onclick="window.print()" class="print-button">Imprimir Factura</button>
 </body>
 </html> 
