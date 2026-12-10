@@ -1,12 +1,4 @@
-FROM node:22-alpine AS frontend
-
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM php:8.3-cli
+FROM php:8.3-cli AS php-dependencies
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -34,6 +26,18 @@ RUN composer install \
     --no-scripts \
     --optimize-autoloader
 
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+COPY --from=php-dependencies /var/www/html/vendor/tightenco/ziggy ./vendor/tightenco/ziggy
+RUN npm run build
+
+FROM php-dependencies AS app
+
+WORKDIR /var/www/html
 COPY . .
 COPY --from=frontend /app/public/build ./public/build
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
